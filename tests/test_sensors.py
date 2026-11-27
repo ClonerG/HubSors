@@ -3,15 +3,18 @@ import asyncio
 import httpx
 
 
-from main import API_SECRET_KEY, Sensor, DuplicateDeviceError, DeviceOfflineError, APIResponseError, APITimeoutError
+from main import app, Sensor, SensorHistory, DuplicateDeviceError, DeviceOfflineError, APIResponseError, APITimeoutError, AsyncSessionLocal
 from models import FirmwareResponse
 from fastapi.testclient import TestClient
-from main import app
 import allure
-from main import SensorHistory,AsyncSessionLocal,init_db
 from httpx import ASGITransport
 from datetime import datetime, timedelta, UTC
-from sqlalchemy import delete
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+API_SECRET_KEY = os.getenv("API_SECRET_KEY")
 
 @pytest.mark.asyncio
 async def test_full_check_with_mock(mocker):
@@ -94,11 +97,9 @@ def test_get_log(mocker):
 
 @pytest.mark.asyncio
 @allure.title("Integration: Реальная запись в БД и проверка API")
-async def test_get_logs_integration():
-    await init_db()
-    with allure.step("Шаг 1: adding log to real DB with SQLAlchemy"):
+async def test_get_logs_integration(clean_db):
+    with allure.step("Step 1: adding log to real DB with SQLAlchemy"):
         async with AsyncSessionLocal() as session:
-            await session.execute(delete(SensorHistory))
             fake_log = SensorHistory(
                 sensor_name="Water_sensor",
                 battery_level=99,
@@ -107,11 +108,11 @@ async def test_get_logs_integration():
             session.add(fake_log)
             await session.commit()
 
-    with allure.step("Шаг 2: Check FastAPI with async client"):
+    with allure.step("Step 2: Check FastAPI with async client"):
         async with httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as ac:
             response = await ac.get("/api/logs", headers={"X-API-Key": API_SECRET_KEY})
 
-    with allure.step("Шаг 3: check added log"):
+    with allure.step("Step 3: check added log"):
         assert response.status_code == 200
         data = response.json()
         sensor_names = [item["sensor_name"] for item in data]
@@ -119,12 +120,10 @@ async def test_get_logs_integration():
 
 @pytest.mark.asyncio
 @allure.title("Integration: Check logs limit and DESC sorting")
-async def test_get_logs_limit():
-    await init_db()
+async def test_get_logs_limit(clean_db):
 
     with allure.step("Insert 15 logs with different timestamps"):
         async with AsyncSessionLocal() as session:
-            await session.execute(delete(SensorHistory))
             base_time = datetime.now(UTC).replace(tzinfo=None)
 
             for i in range(15):

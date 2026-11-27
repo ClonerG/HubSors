@@ -6,3 +6,4 @@ __pycache__/
 .idea/
 allure-2.46.1
 allure-results
+.env

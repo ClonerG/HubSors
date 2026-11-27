@@ -45,4 +45,5 @@ jobs:
     - name: Run Pytest
       run: python -m pytest
       env:
+        API_SECRET_KEY: ci-test-secret-key
         DATABASE_URL: postgresql+asyncpg://admin:password@localhost:5432/sensor_db

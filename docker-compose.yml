@@ -23,7 +23,7 @@ services:
       - .:/app
     environment:
       - DATABASE_URL=postgresql+asyncpg://admin:password@db:5432/sensor_db
-      - API_SECRET_KEY=asdjtjassad-dsa
+      - API_SECRET_KEY=${API_SECRET_KEY}
     depends_on:
       db:
         condition: service_healthy

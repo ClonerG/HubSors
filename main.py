@@ -18,6 +18,10 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import APIKeyHeader
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 DB_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://admin:password@localhost:5432/sensor_db")
 engine = create_async_engine(DB_URL, poolclass=NullPool)
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
@@ -200,8 +204,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-API_SECRET_KEY = os.getenv("API_SECRET_KEY", "asdjtjassad-dsa")
+API_SECRET_KEY = os.getenv("API_SECRET_KEY")
+if not API_SECRET_KEY:
+    raise RuntimeError("API_SECRET_KEY is not set in environment variables!")
 api_key_header = APIKeyHeader(name="X-API-Key")
+
 
 async def verify_api_key(api_key: str = Depends(api_key_header)):
     if api_key != API_SECRET_KEY:
