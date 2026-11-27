@@ -23,10 +23,11 @@ Asynchronous IoT sensor hub built with **FastAPI** and **PostgreSQL**, featuring
 
 ## Quick Start (Docker Compose)
 
-1. Clone the repository and start the containers:
+1. Clone the repository, create `.env` from the example, and start the containers:
 ```bash
-git clone https://github.com/ClonerG/HubSors.git
+git clone [https://github.com/ClonerG/HubSors.git](https://github.com/ClonerG/HubSors.git)
 cd HubSors
+cp .env.example .env
 docker compose up -d --build
 ```
 2. Test the API:
